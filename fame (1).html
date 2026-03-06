@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fame</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --g1: #A8832A;
+      --g2: #D4AA50;
+      --g3: #F5C842;
+      --g4: #FFE27A;
+      --g5: #FFF4B8;
+      --pink:  #F9D6E0;
+      --pink2: #F2B8CB;
+      --pink3: #E89AB5;
+      --blush: #FDE8EF;
+      --white: #FFFBFC;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    /* ─── LOADING SCREEN ─── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--white);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    #loader.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* The base gold text sits underneath */
+    .loader-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(6rem, 16vw, 11rem);
+      position: relative;
+      display: inline-block;
+      /* Base: deep-to-mid gold, no glow, no drop shadow */
+      background: linear-gradient(
+        90deg,
+        var(--g1) 0%, var(--g2) 30%, var(--g3) 60%, var(--g2) 80%, var(--g1) 100%
+      );
+      background-size: 100% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeInUp 0.9s ease 0.1s both;
+    }
+
+    /* Shimmer layer — a narrow bright band sweeping left to right */
+    .loader-title::after {
+      content: 'Fame';
+      font-family: 'Great Vibes', cursive;
+      font-size: inherit;
+      position: absolute;
+      inset: 0;
+      /* Tight sweep: mostly transparent with a sharp bright band */
+      background: linear-gradient(
+        100deg,
+        transparent 0%,
+        transparent 30%,
+        rgba(255,255,220,0.0) 38%,
+        rgba(255,255,220,0.85) 45%,
+        rgba(255,255,255,1)   50%,
+        rgba(255,255,220,0.85) 55%,
+        rgba(255,255,220,0.0) 62%,
+        transparent 70%,
+        transparent 100%
+      );
+      background-size: 300% 100%;
+      background-position: 200% center;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: sweepShimmer 2s ease-in-out infinite;
+      animation-delay: 1s;
+    }
+
+    @keyframes sweepShimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -100% center; }
+    }
+
+    /* Thin decorative line below */
+    .loader-line {
+      margin-top: 32px;
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--g3), var(--g5), var(--g3), transparent);
+      background-size: 300% auto;
+      animation: lineSweep 2s ease-in-out infinite;
+    }
+    @keyframes lineSweep {
+      0%   { background-position: 100% center; }
+      100% { background-position: -100% center; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── GLOBAL ─── */
+    body {
+      background: var(--white);
+      font-family: 'Cormorant Garamond', serif;
+      color: #5a3a3a;
+      overflow-x: hidden;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes floatUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    @keyframes glow {
+      0%,100% { filter: drop-shadow(0 2px 10px rgba(245,200,66,0.28)); }
+      50%      { filter: drop-shadow(0 2px 30px rgba(255,226,122,0.6)); }
+    }
+    @keyframes twinkle {
+      0%,100% { opacity:0; transform: scale(0.2) rotate(0deg); }
+      50%      { opacity:1; transform: scale(1) rotate(180deg); }
+    }
+    @keyframes slideDown {
+      from { opacity:0; transform: translateY(-16px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .gold-text {
+      background: linear-gradient(
+        90deg,
+        var(--g1) 0%, var(--g2) 18%, var(--g3) 36%,
+        var(--g5) 50%, var(--g3) 64%, var(--g2) 82%, var(--g1) 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3.5s linear infinite;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top:0; left:0; right:0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 52px;
+      background: rgba(255,251,252,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212,170,80,0.18);
+      animation: slideDown 0.7s ease both;
+    }
+    .nav-links { display:flex; gap:36px; list-style:none; }
+    .nav-links a {
+      text-decoration: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: #b09090;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--g3); }
+    .nav-logo { font-family: 'Great Vibes', cursive; font-size: 2.1rem; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(155deg, var(--white) 0%, var(--blush) 55%, var(--pink) 100%);
+      overflow: hidden;
+      padding-top: 80px;
+      text-align: center;
+    }
+    .hero::before {
+      content:''; position:absolute;
+      width:650px; height:650px; border-radius:50%;
+      background: radial-gradient(circle, rgba(249,214,224,0.52) 0%, transparent 68%);
+      top:-120px; right:-120px; pointer-events:none;
+    }
+    .hero::after {
+      content:''; position:absolute;
+      width:420px; height:420px; border-radius:50%;
+      background: radial-gradient(circle, rgba(242,184,203,0.32) 0%, transparent 68%);
+      bottom:40px; left:-90px; pointer-events:none;
+    }
+
+    .sp {
+      position:absolute; pointer-events:none;
+      color: var(--g4);
+      animation: twinkle 3.5s ease-in-out infinite;
+    }
+    .sp::before { content:'\2726'; }
+    .sp1 { top:17%; left:10%; font-size:1rem; animation-delay:0s; }
+    .sp2 { top:24%; right:14%; font-size:0.9rem; animation-delay:0.8s; }
+    .sp3 { bottom:28%; left:18%; font-size:0.8rem; animation-delay:1.4s; }
+    .sp4 { bottom:18%; right:9%; font-size:1rem; animation-delay:0.3s; }
+    .sp5 { top:55%; left:4%; font-size:0.55rem; animation-delay:2s; }
+    .sp6 { top:10%; right:32%; font-size:0.55rem; animation-delay:2.6s; }
+
+    .hero-eyebrow {
+      font-size: 11px; letter-spacing: 6px; text-transform: uppercase;
+      color: var(--pink3); margin-bottom: 22px;
+      animation: floatUp 1s ease 0.3s both;
+    }
+    .hero-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(7rem, 19vw, 14rem);
+      line-height: 0.9;
+      animation: floatUp 1s ease 0.5s both, glow 3.5s ease-in-out 1.5s infinite;
+    }
+    .hero-sub {
+      margin-top: 24px;
+      font-style: italic; font-size: 1.25rem;
+      color: #c4909e; letter-spacing: 2px;
+      animation: floatUp 1s ease 0.8s both;
+    }
+    .hero-rule {
+      margin: 26px auto 0; width: 100px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--g3), transparent);
+      animation: floatUp 1s ease 1s both;
+    }
+    .hero-tag {
+      margin-top: 18px; font-size: 10px; letter-spacing: 5px;
+      text-transform: uppercase; color: #d4a0af;
+      animation: floatUp 1s ease 1.2s both;
+    }
+
+    /* ─── SECTIONS ─── */
+    .section-inner { max-width: 1160px; margin: 0 auto; padding: 100px 60px; }
+    .label { font-size: 10.5px; letter-spacing: 5px; text-transform: uppercase; color: var(--g2); margin-bottom: 14px; }
+    .sec-title { font-family: 'Great Vibes', cursive; font-size: clamp(3rem, 6vw, 5rem); margin-bottom: 22px; }
+    .sec-body { font-size: 1.1rem; line-height: 2; color: #9a6a7a; max-width: 540px; font-style: italic; }
+
+    /* ─── CARDS ─── */
+    .card-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; margin-top: 54px; }
+    .card {
+      background: linear-gradient(148deg, var(--white), var(--blush));
+      border: 1px solid rgba(212,170,80,0.17);
+      border-radius: 3px; padding: 42px 30px; position: relative;
+      transition: transform 0.35s, box-shadow 0.35s;
+    }
+    .card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, transparent, var(--g3), var(--g5), var(--g3), transparent);
+    }
+    .card:hover { transform: translateY(-7px); box-shadow: 0 22px 48px rgba(212,170,80,0.11); }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--g2); margin-bottom: 12px; letter-spacing: 1.5px; }
+    .card-text { font-size: 0.95rem; line-height: 1.9; color: #b08090; font-style: italic; }
+
+    /* ─── PINK BAND ─── */
+    .pink-band { background: linear-gradient(135deg, var(--blush), var(--pink)); padding: 90px 60px; text-align: center; }
+    .pink-band .sec-body { margin: 0 auto; text-align: center; max-width: 600px; }
+
+    /* ─── QUOTE ─── */
+    .quote-section { background: var(--white); text-align: center; padding: 100px 60px; }
+    .quote-mark { font-family: 'Great Vibes', cursive; font-size: 4.5rem; line-height: 0.6; display: block; margin-bottom: 26px; }
+    .quote-text {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: clamp(1.3rem, 2.8vw, 1.9rem); color: #9a6a7a;
+      max-width: 680px; margin: 0 auto; line-height: 1.65;
+    }
+    .quote-rule { width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--g3), transparent); margin: 28px auto; }
+    .quote-attr { font-size: 10px; letter-spacing: 4px; color: #d4a0af; text-transform: uppercase; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: linear-gradient(155deg, var(--blush), var(--pink));
+      padding: 64px 60px 52px; text-align: center;
+      border-top: 1px solid rgba(212,170,80,0.18);
+    }
+    .footer-logo { font-family: 'Great Vibes', cursive; font-size: 3.8rem; display: block; margin-bottom: 10px; }
+    .footer-tag { font-size: 10px; letter-spacing: 5px; text-transform: uppercase; color: #c4909e; }
+    .footer-rule { width: 55px; height: 1px; background: linear-gradient(90deg, transparent, var(--g3), transparent); margin: 22px auto; }
+    .baddies { font-family: 'Great Vibes', cursive; font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 6px; }
+    .footer-copy { margin-top: 26px; font-size: 10px; letter-spacing: 2px; color: #d8aabb; text-transform: uppercase; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 22px; }
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 10px; letter-spacing: 2px; }
+      .section-inner { padding: 60px 24px; }
+      .card-grid { grid-template-columns: 1fr; gap: 20px; }
+      .pink-band, .quote-section { padding: 60px 24px; }
+      footer { padding: 48px 24px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loader">
+    <span class="loader-title">Fame</span>
+    <div class="loader-line"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Gallery</a></li>
+    </ul>
+    <span class="nav-logo gold-text">Fame</span>
+    <ul class="nav-links">
+      <li><a href="#">Stories</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="sp sp1"></span>
+    <span class="sp sp2"></span>
+    <span class="sp sp3"></span>
+    <span class="sp sp4"></span>
+    <span class="sp sp5"></span>
+    <span class="sp sp6"></span>
+
+    <p class="hero-eyebrow">Welcome to</p>
+    <h1 class="hero-title gold-text">Fame</h1>
+    <p class="hero-sub">your moment to shine</p>
+    <div class="hero-rule"></div>
+    <p class="hero-tag">Elegance &nbsp;&middot;&nbsp; Grace &nbsp;&middot;&nbsp; Radiance</p>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section-inner">
+    <p class="label">Our Story</p>
+    <h2 class="sec-title gold-text">Shine Bright</h2>
+    <p class="sec-body">
+      Fame is a space built for those who carry a certain light within them — 
+      the ones who walk into a room and make it feel warmer just by being there. 
+      This is a place to celebrate that glow, that magic, that radiance 
+      that is entirely, beautifully yours.
+    </p>
+  </div>
+
+  <!-- CARDS -->
+  <div style="background:var(--white);">
+    <div class="section-inner" style="padding-top:0;">
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">Softness</div>
+          <p class="card-text">There is strength in being gentle — with yourself, with others, with the world around you.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Radiance</div>
+          <p class="card-text">Your light is not something you turn on. It is something you stop hiding. Let it pour out freely.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Grace</div>
+          <p class="card-text">Moving through life with quiet confidence and a heart full of warmth — that is the truest fame.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PINK BAND -->
+  <div class="pink-band">
+    <p class="label">A Little Reminder</p>
+    <h2 class="sec-title gold-text">You Are It</h2>
+    <p class="sec-body">
+      Not who you will be when things are sorted. Not who you were before it got hard. 
+      You — right now, exactly as you are — are deserving of every beautiful thing.
+    </p>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-section">
+    <span class="quote-mark gold-text">"</span>
+    <p class="quote-text">
+      Fame is not something chased or given — it is the quiet recognition 
+      that you have always been worth seeing.
+    </p>
+    <div class="quote-rule"></div>
+    <p class="quote-attr">Fame</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo gold-text">Fame</span>
+    <p class="footer-tag">Shine Without Apology</p>
+    <div class="footer-rule"></div>
+    <p class="baddies gold-text">Baddies Unlocked</p>
+    <p class="footer-copy">made with love &amp; a little gold</p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hide');
+      }, 2000);
+    });
+  </script>
+
+</body>
+</html>
